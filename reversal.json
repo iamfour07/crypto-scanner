@@ -9,7 +9,7 @@
     "confirmation_close": 0.12534,
     "ema_9": 0.12583835358571127,
     "stop_loss": 0.14304,
-    "last_checked_ts": 1795914000
+    "last_checked_ts": 1795917600
   },
   {
     "symbol": "FF_USDT",
@@ -21,7 +21,7 @@
     "confirmation_close": 0.09728,
     "ema_9": 0.10084541292590847,
     "stop_loss": 0.10436,
-    "last_checked_ts": 1795914000
+    "last_checked_ts": 1795917600
   },
   {
     "symbol": "O_USDT",
@@ -45,7 +45,7 @@
     "confirmation_close": 0.009992,
     "ema_9": 0.01056261613476998,
     "stop_loss": 0.019455,
-    "last_checked_ts": 1795914000
+    "last_checked_ts": 1795917600
   },
   {
     "symbol": "GPS_USDT",
@@ -57,7 +57,7 @@
     "confirmation_close": 0.008739,
     "ema_9": 0.009064135449113876,
     "stop_loss": 0.009431,
-    "last_checked_ts": 1795914000
+    "last_checked_ts": 1795917600
   },
   {
     "symbol": "PIEVERSE_USDT",
@@ -82,18 +82,6 @@
     "ema_9": null,
     "stop_loss": null,
     "last_checked_ts": null
-  },
-  {
-    "symbol": "PHAROS_USDT",
-    "pair": "B-PHAROS_USDT",
-    "breakout_date": "2026-11-18",
-    "status": "YES",
-    "trigger_price": 0.6063,
-    "ema_confirmation_date": "2026-11-28",
-    "confirmation_close": 0.6088,
-    "ema_9": 0.6252712167793721,
-    "stop_loss": 0.6761,
-    "last_checked_ts": 1795914000
   },
   {
     "symbol": "SENT_USDT",
@@ -141,7 +129,7 @@
     "confirmation_close": 0.07913,
     "ema_9": 0.0852027056410045,
     "stop_loss": 0.10987,
-    "last_checked_ts": 1795914000
+    "last_checked_ts": 1795917600
   },
   {
     "symbol": "ELSA_USDT",
@@ -165,7 +153,7 @@
     "confirmation_close": 0.006123,
     "ema_9": 0.00644423113649201,
     "stop_loss": 0.007772,
-    "last_checked_ts": 1795914000
+    "last_checked_ts": 1795917600
   },
   {
     "symbol": "ARIA_USDT",
@@ -189,7 +177,7 @@
     "confirmation_close": 0.01432,
     "ema_9": 0.014936415093274315,
     "stop_loss": 0.01585,
-    "last_checked_ts": 1795914000
+    "last_checked_ts": 1795917600
   },
   {
     "symbol": "OPG_USDT",
@@ -261,7 +249,7 @@
     "confirmation_close": 0.01494,
     "ema_9": 0.017341607080061106,
     "stop_loss": 0.05699,
-    "last_checked_ts": 1795914000
+    "last_checked_ts": 1795917600
   },
   {
     "symbol": "GMX_USDT",
