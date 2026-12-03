@@ -9,7 +9,7 @@
     "confirmation_close": 0.5971,
     "ema_9": 0.6503948759748057,
     "stop_loss": 0.6839,
-    "last_checked_ts": 1796317200
+    "last_checked_ts": 1796320800
   },
   {
     "symbol": "BLESS_USDT",
@@ -21,7 +21,7 @@
     "confirmation_close": 0.009992,
     "ema_9": 0.01056261613476998,
     "stop_loss": 0.019455,
-    "last_checked_ts": 1796317200
+    "last_checked_ts": 1796320800
   },
   {
     "symbol": "SENT_USDT",
@@ -45,19 +45,7 @@
     "confirmation_close": 0.039109,
     "ema_9": 0.0393871001922676,
     "stop_loss": 0.0421,
-    "last_checked_ts": 1796317200
-  },
-  {
-    "symbol": "LISTA_USDT",
-    "pair": "B-LISTA_USDT",
-    "breakout_date": "2026-11-23",
-    "status": "YES",
-    "trigger_price": 0.07866,
-    "ema_confirmation_date": "2026-11-26",
-    "confirmation_close": 0.07913,
-    "ema_9": 0.0852027056410045,
-    "stop_loss": 0.10987,
-    "last_checked_ts": 1796317200
+    "last_checked_ts": 1796320800
   },
   {
     "symbol": "AVAAI_USDT",
@@ -69,7 +57,7 @@
     "confirmation_close": 0.006123,
     "ema_9": 0.00644423113649201,
     "stop_loss": 0.007772,
-    "last_checked_ts": 1796317200
+    "last_checked_ts": 1796320800
   },
   {
     "symbol": "SPACE_USDT",
