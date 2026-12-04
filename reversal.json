@@ -9,7 +9,7 @@
     "confirmation_close": 0.5971,
     "ema_9": 0.6503948759748057,
     "stop_loss": 0.6839,
-    "last_checked_ts": 1796360400
+    "last_checked_ts": 1796364000
   },
   {
     "symbol": "BLESS_USDT",
@@ -21,7 +21,7 @@
     "confirmation_close": 0.009992,
     "ema_9": 0.01056261613476998,
     "stop_loss": 0.019455,
-    "last_checked_ts": 1796360400
+    "last_checked_ts": 1796364000
   },
   {
     "symbol": "SENT_USDT",
@@ -45,7 +45,7 @@
     "confirmation_close": 0.039109,
     "ema_9": 0.0393871001922676,
     "stop_loss": 0.0421,
-    "last_checked_ts": 1796360400
+    "last_checked_ts": 1796364000
   },
   {
     "symbol": "AVAAI_USDT",
@@ -57,7 +57,7 @@
     "confirmation_close": 0.006123,
     "ema_9": 0.00644423113649201,
     "stop_loss": 0.007772,
-    "last_checked_ts": 1796360400
+    "last_checked_ts": 1796364000
   },
   {
     "symbol": "SPACE_USDT",
@@ -81,7 +81,7 @@
     "confirmation_close": 8.229,
     "ema_9": 8.249042645821456,
     "stop_loss": 8.493,
-    "last_checked_ts": 1796360400
+    "last_checked_ts": 1796364000
   },
   {
     "symbol": "YB_USDT",
@@ -105,7 +105,7 @@
     "confirmation_close": 0.15139,
     "ema_9": 0.1529399298023721,
     "stop_loss": 0.15743,
-    "last_checked_ts": 1796360400
+    "last_checked_ts": 1796364000
   },
   {
     "symbol": "EVAA_USDT",
@@ -189,7 +189,7 @@
     "confirmation_close": 0.03226,
     "ema_9": 0.03289170490153859,
     "stop_loss": 0.0357,
-    "last_checked_ts": 1796360400
+    "last_checked_ts": 1796364000
   },
   {
     "symbol": "BTR_USDT",
@@ -237,7 +237,7 @@
     "confirmation_close": 0.01641,
     "ema_9": 0.018159551916956583,
     "stop_loss": 0.01947,
-    "last_checked_ts": 1796360400
+    "last_checked_ts": 1796364000
   },
   {
     "symbol": "BZ_USDT",
@@ -285,7 +285,7 @@
     "confirmation_close": 0.07703,
     "ema_9": 0.07925629674889709,
     "stop_loss": 0.08738,
-    "last_checked_ts": 1796360400
+    "last_checked_ts": 1796364000
   },
   {
     "symbol": "ESP_USDT",
