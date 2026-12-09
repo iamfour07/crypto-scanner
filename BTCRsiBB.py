@@ -1,14 +1,15 @@
 """
 =====================================================================================
-CoinDCX Futures — BTC_USDT RSI(14) + Bollinger Band(20, 2) Breakout Scanner (1H)
+Delta Exchange — BTC index RSI(14) + Bollinger Band(20, 2) Breakout Scanner (30m)
 =====================================================================================
 
-Instrument : Bitcoin only — B-BTC_USDT. Nothing else is scanned.
-Timeframe  : 1 Hour. Only CLOSED candles are used, never the forming one.
-Indicators : Bollinger Bands (20, 2, close) and RSI (14, close) — TradingView defaults,
+Instrument : Bitcoin only — Delta Exchange India BTC index (.DEXBTUSD). Nothing else is scanned.
+Data       : Delta Exchange candles API (api.india.delta.exchange /v2/history/candles).
+Timeframe  : 30 minutes (set by CANDLE_MINUTES). Only CLOSED candles are used, never the forming one.
+Indicators : Bollinger Bands (20, 2, close, EMA middle line — as on the Delta chart) and RSI (14, close),
              from the shared Indicators/ package.
 
-BUY  (all must be true for the latest closed 1H candle)
+BUY  (all must be true for the latest closed 30m candle)
       1. close  >  its upper Bollinger Band
       2. the previous TWO candles each closed  <  their OWN upper band
          (=> this is the first breakout candle)
@@ -21,24 +22,24 @@ SELL (mirror image)
       3. RSI  <  50
       Entry = breakdown candle LOW     Stop Loss = breakdown candle HIGH
 
-Duplicates : BTCSignalState.json (written atomically) remembers the last 1H candle that
-             was processed, so a candle is never alerted twice. If Telegram fails the
-             candle is NOT marked processed and is retried on the next run (for up to
-             MAX_CATCHUP_CANDLES candles, so a late cron run does not miss a signal).
+STATELESS  : no file is read or written. Every run looks at ONLY the latest closed candle
+             and alerts only if that candle closed within the last SIGNAL_MAX_AGE_MIN
+             minutes. Run it once per candle (every 30 min, just after the close) and each
+             candle is alerted exactly once. Do not trigger it more often than that, or the
+             same candle can alert twice inside the window. A run delayed past the window
+             skips that candle (a late alert is not sent).
 
 Usage
 -----
-    python BTCRsiBB.py              # normal run — schedule it hourly, just after a 1H close
-    python BTCRsiBB.py --dry-run    # log the alert instead of sending it; state is NOT saved
+    python BTCRsiBB.py              # normal run — schedule it every 30 min, just after a 30m close
+    python BTCRsiBB.py --dry-run    # log the alert instead of sending it
 =====================================================================================
 """
 
 import argparse
-import json
 import logging
 import os
 import sys
-import tempfile
 import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -61,28 +62,44 @@ except ImportError:
 # CONFIG
 # =====================================================================================
 
-PAIR = "B-BTC_USDT"
-RESOLUTION = "30"                # 1-hour candles
-CANDLE_SECONDS = 3600
-LOOKBACK_DAYS = 60               # ~720 candles — long enough for RSI to match TradingView
+# ---- Data source: Delta Exchange ----
+DELTA_BASE_URL = "https://api.india.delta.exchange"    # global site: "https://api.delta.exchange" (symbol BTCUSDT there)
+# Bitcoin only. ".DEXBTUSD" = Delta's BTC INDEX price (built from spot markets) — this is the series
+# shown on the Delta chart / spot charts. "BTCUSD" = the perpetual contract's own price, which trades a
+# few dollars away from the index (about $25 below it when this was checked).
+SYMBOL = ".DEXBTUSD"
+CANDLES_URL = f"{DELTA_BASE_URL}/v2/history/candles"
+
+# ---- Timeframe: ONE setting, everything else is derived from it ----
+CANDLE_MINUTES = 30              # candle size in minutes (for 1H: set 60 here AND RESOLUTION = "1h" below)
+RESOLUTION = f"{CANDLE_MINUTES}m"                      # -> "30m". Delta rejects a bare "30"; it allows only
+                                                       # 5s 1m 3m 5m 15m 30m 1h 2h 4h 6h 1d 1w (for 1H set "1h" here)
+CANDLE_SECONDS = CANDLE_MINUTES * 60
+TF = f"{CANDLE_MINUTES}m"                              # short label for logs
+TIMEFRAME_LABEL = f"{CANDLE_MINUTES} Minutes"          # shown in the Telegram alert
+LOOKBACK_DAYS = 30               # ~1,440 candles at 30m — plenty for RSI to settle, one request
 
 # ---- Indicators (defaults) ----
 BB_LENGTH = 20
 BB_MULT = 2.0
+BB_MA_TYPE = "ema"               # middle line: "ema" matches the Delta chart; "sma" is the usual TradingView default
 RSI_LENGTH = 14
 RSI_LEVEL = 50                   # BUY needs RSI > 50, SELL needs RSI < 50
 
+# ---- Duplicate control (no state file) ----
+# Alert only if the signal candle closed at most this many minutes ago. Keep it BELOW the candle
+# size: runs that are one candle apart can then never alert the same candle twice. Raise it to
+# tolerate later runs; the cost is a possible duplicate if the scanner is triggered more often.
+SIGNAL_MAX_AGE_MIN = 25
+
 # ---- Robustness ----
 MIN_CANDLES = 100                # fewer than this -> skip the run (indicators not reliable)
-MAX_CATCHUP_CANDLES = 3          # closed candles missed by a late / failed run that are still alerted
+SEND_RETRIES = 3                 # Telegram attempts per alert (nothing is retried across runs)
 
-STATE_FILE = "BTCSignalState.json"
 TIMEZONE = ZoneInfo("Asia/Kolkata")
 HTTP_RETRIES = 3
 
 DRY_RUN = os.environ.get("DRY_RUN", "").lower() in ("1", "true", "yes")
-
-CANDLES_URL = "https://public.coindcx.com/market_data/candlesticks"
 
 
 # =====================================================================================
@@ -129,64 +146,20 @@ def now_ts():
 
 
 # =====================================================================================
-# STATE — BTCSignalState.json
-# =====================================================================================
-#   {
-#     "last_processed_ts": <open_ts of the last 1H candle handled>,
-#     "last_signal": "BUY" | "SELL" | null,
-#     "last_alert": "YYYY-MM-DD HH:MM IST"   (close time of the last alerted candle)
-#   }
-
-EMPTY_STATE = {"last_processed_ts": None, "last_signal": None, "last_alert": None}
-
-
-def load_state():
-    """A missing file starts empty. A corrupt file stops the run — never silently overwritten."""
-    if not os.path.exists(STATE_FILE):
-        return dict(EMPTY_STATE)
-    try:
-        with open(STATE_FILE) as f:
-            data = json.load(f)
-    except Exception as e:
-        log.error(f"{STATE_FILE} is unreadable ({e}) — fix or delete it. Nothing was changed.")
-        sys.exit(1)
-    if not isinstance(data, dict):
-        log.error(f"{STATE_FILE} is not a JSON object — fix or delete it.")
-        sys.exit(1)
-    return {**EMPTY_STATE, **data}
-
-
-def save_state(state):
-    """Atomic write: temp file in the same folder, then os.replace()."""
-    folder = os.path.dirname(os.path.abspath(STATE_FILE))
-    fd, tmp = tempfile.mkstemp(prefix=".btc-", suffix=".json", dir=folder)
-    try:
-        with os.fdopen(fd, "w") as f:
-            json.dump(state, f, indent=2)
-            f.flush()
-            os.fsync(f.fileno())
-        os.chmod(tmp, 0o644)
-        os.replace(tmp, STATE_FILE)
-    except Exception:
-        if os.path.exists(tmp):
-            os.remove(tmp)
-        raise
-
-
-# =====================================================================================
 # DATA
 # =====================================================================================
 
 def fetch_closed_candles():
-    """CLOSED 1H BTC candles, oldest first, with BB_upper / BB_lower and RSI. None on any problem."""
+    """CLOSED 30m BTC candles, oldest first, with BB_upper / BB_lower and RSI. None on any problem."""
     now = now_ts()
-    params = {"pair": PAIR, "from": now - LOOKBACK_DAYS * 86400, "to": now,
-              "resolution": RESOLUTION, "pcode": "f"}
+    params = {"symbol": SYMBOL, "resolution": RESOLUTION,
+              "start": now - LOOKBACK_DAYS * 86400, "end": now}
     data = safe_get(CANDLES_URL, params)
-    if not isinstance(data, dict) or not data.get("data"):
+    result = data.get("result") if isinstance(data, dict) else None
+    if not result:
         return None
 
-    df = pd.DataFrame(data["data"])
+    df = pd.DataFrame(result)
     if not {"open", "high", "low", "close", "time"}.issubset(df.columns):
         return None
     for col in ["open", "high", "low", "close", "time"]:
@@ -196,12 +169,12 @@ def fetch_closed_candles():
     df["open_ts"] = df["time"].astype("int64")
     df.loc[df["open_ts"] > 10**12, "open_ts"] //= 1000        # ms -> s
     df["close_ts"] = df["open_ts"] + CANDLE_SECONDS
-    df = df.drop_duplicates("open_ts").sort_values("open_ts")
-    df = df[df["close_ts"] <= now].reset_index(drop=True)      # drop the forming candle
+    df = df.drop_duplicates("open_ts").sort_values("open_ts")   # Delta returns NEWEST first
+    df = df[df["close_ts"] <= now].reset_index(drop=True)      # drop the forming candle (Delta includes it)
 
     if len(df) < MIN_CANDLES:
         return None
-    df = calculate_bollinger(df, length=BB_LENGTH, mult=BB_MULT)
+    df = calculate_bollinger(df, length=BB_LENGTH, mult=BB_MULT, ma_type=BB_MA_TYPE)
     df = calculate_rsi(df, length=RSI_LENGTH)
     return df
 
@@ -219,7 +192,7 @@ def detect_signal(df, i):
         return None
     c, p1, p2 = df.iloc[i], df.iloc[i - 1], df.iloc[i - 2]
 
-    # the two previous candles must be the two hours right before — no gaps in the data
+    # the two previous candles must be the two candles right before — no gaps in the data
     if c["open_ts"] - p2["open_ts"] != 2 * CANDLE_SECONDS or c["open_ts"] - p1["open_ts"] != CANDLE_SECONDS:
         return None
     if pd.isna([c["RSI"], c["BB_upper"], c["BB_lower"], p1["BB_upper"], p1["BB_lower"],
@@ -233,21 +206,6 @@ def detect_signal(df, i):
             and p2["close"] > p2["BB_lower"] and c["RSI"] < RSI_LEVEL):
         return "SELL"
     return None
-
-
-def pending_rows(df, last_processed_ts):
-    """
-    Row positions of the closed candles still to be processed, oldest first.
-    First ever run: only the latest closed candle (no alerts for old history).
-    """
-    if last_processed_ts is None:
-        return [len(df) - 1]
-    rows = [i for i in range(len(df)) if int(df.at[i, "open_ts"]) > last_processed_ts]
-    if len(rows) > MAX_CATCHUP_CANDLES:
-        log.warning(f"{len(rows) - MAX_CATCHUP_CANDLES} older unprocessed candle(s) skipped — "
-                    f"only the latest {MAX_CATCHUP_CANDLES} are checked")
-        rows = rows[-MAX_CATCHUP_CANDLES:]
-    return rows
 
 
 # =====================================================================================
@@ -267,7 +225,7 @@ def build_message(side, candle):
 
     return (
         f"{title}\n\n"
-        f"Timeframe: 1 Hour\n"
+        f"Timeframe: {TIMEFRAME_LABEL}\n"
         f"Signal: {signal}\n"
         f"RSI: {float(candle['RSI']):.2f}\n"
         f"Entry: {entry:,.2f} ({entry_note})\n"
@@ -281,7 +239,12 @@ def send_alert(message):
     if DRY_RUN:
         log.info(f"[DRY RUN] Telegram message not sent:\n{message}")
         return True
-    return bool(Send_Swing_Telegram_Message(message))
+    for attempt in range(1, SEND_RETRIES + 1):
+        if Send_Swing_Telegram_Message(message):
+            return True
+        if attempt < SEND_RETRIES:
+            time.sleep(attempt * 2)
+    return False
 
 
 # =====================================================================================
@@ -290,45 +253,38 @@ def send_alert(message):
 
 def main():
     global DRY_RUN
-    parser = argparse.ArgumentParser(description="BTC_USDT RSI(14) + Bollinger Band(20,2) 1H scanner")
-    parser.add_argument("--dry-run", action="store_true",
-                        help="log alerts instead of sending them; state is not saved")
+    parser = argparse.ArgumentParser(description="BTC_USDT RSI(14) + Bollinger Band(20,2) 30m scanner")
+    parser.add_argument("--dry-run", action="store_true", help="log alerts instead of sending them")
     DRY_RUN = DRY_RUN or parser.parse_args().dry_run
 
     log.info(f"=== BTC RSI+BB scan started{' [DRY RUN]' if DRY_RUN else ''} ===")
-    state = load_state()
 
     df = fetch_closed_candles()
     if df is None or df.empty:
-        log.error("Not enough 1H BTC candle data (API failure or missing data) — skipped this run.")
+        log.error(f"Not enough {TF} BTC candle data (API failure or missing data) — skipped this run.")
         return
 
-    rows = pending_rows(df, state["last_processed_ts"])
-    if not rows:
-        log.info(f"1H candle {ist(int(df.iloc[-1]['open_ts'])).strftime('%Y-%m-%d %H:%M')} IST "
-                 f"already processed — nothing to do.")
+    i = len(df) - 1                                   # the latest CLOSED candle only
+    candle = df.iloc[i]
+    when = ist(int(candle["open_ts"])).strftime("%Y-%m-%d %H:%M")
+    age_min = (now_ts() - int(candle["close_ts"])) / 60
+    side = detect_signal(df, i)
+    log.info(f"{TF} candle {when} IST (closed {age_min:.0f} min ago) | close {float(candle['close']):,.2f} | "
+             f"BB {float(candle['BB_lower']):,.2f} – {float(candle['BB_upper']):,.2f} | "
+             f"RSI {float(candle['RSI']):.2f} | {side or 'no signal'}")
+    if not side:
         return
 
-    for i in rows:
-        candle = df.iloc[i]
-        when = ist(int(candle["open_ts"])).strftime("%Y-%m-%d %H:%M")
-        side = detect_signal(df, i)
-        log.info(f"1H candle {when} IST | close {float(candle['close']):,.2f} | "
-                 f"BB {float(candle['BB_lower']):,.2f} – {float(candle['BB_upper']):,.2f} | "
-                 f"RSI {float(candle['RSI']):.2f} | {side or 'no signal'}")
+    if age_min > SIGNAL_MAX_AGE_MIN:
+        # stateless: an older candle was due on an earlier run — alerting now could repeat it
+        log.warning(f"{side} on a candle that closed {age_min:.0f} min ago (limit {SIGNAL_MAX_AGE_MIN} min) "
+                    f"— too old, not alerted.")
+        return
 
-        if side:
-            if not send_alert(build_message(side, candle)):
-                # candle NOT marked processed -> the same signal is retried next run
-                log.warning(f"Telegram send FAILED for the {side} at {when} IST — will retry next run.")
-                break
-            state.update(last_signal=side,
-                         last_alert=ist(int(candle["close_ts"])).strftime("%Y-%m-%d %H:%M IST"))
-            log.info(f"{side} alert sent for the {when} IST candle.")
-        state["last_processed_ts"] = int(candle["open_ts"])
-
-    if not DRY_RUN:
-        save_state(state)
+    if not send_alert(build_message(side, candle)):
+        log.error(f"Telegram send FAILED for the {side} at {when} IST after {SEND_RETRIES} attempts.")
+        sys.exit(1)                                   # red run in the workflow, so a lost alert is visible
+    log.info(f"{side} alert sent for the {when} IST candle.")
     log.info("=== Run complete ===")
 
 
