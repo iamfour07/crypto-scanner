@@ -28,7 +28,11 @@ STEP 3 — 1H BREAKDOWN (every run, incl. the 05:30 run, after steps 1-2),
 Trade    : SHORT. Entry = breakdown 1H close.
            SL = HIGH of the daily candle that closed below EMA 9 (confirmation day).
            RISK_PER_TRADE_INR is the loss at SL. Quantity = risk / (SL - entry).
-           Leverage only changes the capital (margin) shown, never the quantity.
+           Risk is FIXED. Leverage + capital are AUTO, per coin: the highest whole
+           leverage (capped at the coin's max_leverage_short from the instrument API)
+           whose estimated liquidation price still sits above the SL by LIQ_BUFFER_PCT.
+           Capital = position value / leverage. If the instrument API is down, the
+           fixed LEVERAGE fallback is used and the alert says it was not checked.
 Targets  : 1:2, 1:3, 1:4 (a target at or below 0 is shown as n/a)
 
 Usage
@@ -69,8 +73,9 @@ except ImportError:
 # =====================================================================================
 
 # ---- Risk management ----
-RISK_PER_TRADE_INR = 300        # loss at SL, in Rs.
-LEVERAGE = 5                    # used ONLY for the capital (margin) shown
+RISK_PER_TRADE_INR = 300        # loss at SL, in Rs. (always fixed)
+LEVERAGE = 5                    # FALLBACK only — used when the instrument API is unreachable
+LIQ_BUFFER_PCT = 1.0            # est. liquidation must sit at least this % (of entry) beyond the SL
 INR_TO_USDT_RATE = None         # None = fetch live USDT/INR rate
 INR_RATE_FALLBACK = 99.0        # used only if the live rate cannot be fetched
 
@@ -105,6 +110,7 @@ ACTIVE_INSTRUMENTS_URL = (
     "https://api.coindcx.com/exchange/v1/derivatives/futures/data/"
     "active_instruments?margin_currency_short_name[]=USDT"
 )
+INSTRUMENT_URL = "https://api.coindcx.com/exchange/v1/derivatives/futures/data/instrument"
 CANDLES_URL = "https://public.coindcx.com/market_data/candlesticks"
 TICKER_URL = "https://api.coindcx.com/exchange/ticker"
 
@@ -254,6 +260,13 @@ def get_inr_rate():
     return INR_RATE_FALLBACK
 
 
+def get_instrument(pair):
+    """Per-coin contract rules (max leverage, safety margin, ...). None if unavailable."""
+    data = safe_get(INSTRUMENT_URL, {"pair": pair, "margin_currency_short_name": "USDT"}, timeout=10)
+    inst = data.get("instrument") if isinstance(data, dict) else None
+    return inst if isinstance(inst, dict) else None
+
+
 def fetch_closed_candles(pair, resolution, from_ts):
     """
     OHLC candles from `from_ts` to now, oldest first, with open_ts / close_ts in seconds
@@ -341,7 +354,30 @@ def find_breakdown(hourly, trigger_price, last_checked_ts):
 # RISK
 # =====================================================================================
 
-def calculate_position(entry, sl, rate, risk_per_trade=RISK_PER_TRADE_INR, leverage=LEVERAGE):
+def pick_leverage(entry, sl, instrument):
+    """
+    Highest whole leverage that keeps the liquidation price beyond the SL, capped at the
+    coin's max_leverage_short. Returns (leverage, est_liquidation_price), or None if the
+    instrument data is unusable.
+
+    SHORT liquidation ~= entry * (1 + 1/L - m), m = the coin's safety_percentage.
+    Need liq >= SL + buffer  ->  1/L - m >= d + b  ->  L <= 1 / (m + d + b)
+      d = (SL - entry) / entry      b = LIQ_BUFFER_PCT / 100
+    CoinDCX does not publish its exact formula, so this is an estimate — the buffer
+    absorbs fees and the difference. Lower LIQ_BUFFER_PCT -> higher leverage, and vice versa.
+    """
+    try:
+        max_lev = float(instrument["max_leverage_short"])
+        m = float(instrument["safety_percentage"]) / 100
+    except (KeyError, TypeError, ValueError):
+        return None
+    d = (sl - entry) / entry
+    b = LIQ_BUFFER_PCT / 100
+    leverage = max(1, int(min(max_lev, 1 / (m + d + b))))
+    return leverage, entry * (1 + 1 / leverage - m)
+
+
+def calculate_position(entry, sl, rate, leverage, risk_per_trade=RISK_PER_TRADE_INR):
     """SHORT sizing from risk only. Prices are USDT, converted to Rs. with `rate`."""
     risk_per_unit = (sl - entry) * rate
     if risk_per_unit <= 0:
@@ -356,14 +392,20 @@ def calculate_position(entry, sl, rate, risk_per_trade=RISK_PER_TRADE_INR, lever
     }
 
 
-def build_trade(record, candle, rate):
+def build_trade(record, candle, rate, instrument):
     entry, sl = float(candle["close"]), float(record["stop_loss"])
-    pos = calculate_position(entry, sl, rate)
+    if sl <= entry:
+        return None
+    picked = pick_leverage(entry, sl, instrument) if instrument else None
+    leverage, liq = picked if picked else (LEVERAGE, None)
+    pos = calculate_position(entry, sl, rate, leverage)
     if pos is None:
         return None
     risk = sl - entry
     t1, t2, t3 = (entry - risk * r for r in (2, 3, 4))
-    return {"entry": entry, "sl": sl, "t1": t1, "t2": t2, "t3": t3, "pos": pos}
+    return {"entry": entry, "sl": sl, "t1": t1, "t2": t2, "t3": t3, "pos": pos,
+            "leverage": leverage, "liq": liq, "auto_leverage": picked is not None,
+            "max_leverage": float(instrument["max_leverage_short"]) if picked else None}
 
 
 # =====================================================================================
@@ -371,17 +413,9 @@ def build_trade(record, candle, rate):
 # =====================================================================================
 
 def build_message(record, candle, trade):
-    start = ts_to_ist(int(candle["open_ts"])).strftime("%Y-%m-%d %H:%M")
-    end = ts_to_ist(int(candle["close_ts"])).strftime("%H:%M")
     msg = (
-        f"🔻 Bollinger Band Reversal\n\n"
         f"Setup Type - SHORT\n\n"
         f"Coin Name - {record['symbol']}\n"
-        f"Breakout Date - {record['breakout_date']}\n"
-        f"Daily EMA 9 - {fmt_price(record['ema_9'])}\n"
-        f"Trigger (prev day low) - {fmt_price(record['trigger_price'])}\n"
-        f"1H Close - {fmt_price(float(candle['close']))}\n"
-        f"Breakdown Candle - {start}–{end} IST\n"
     )
     if trade:
         msg += (
@@ -390,10 +424,18 @@ def build_message(record, candle, trade):
             f"T1 - {fmt_price(trade['t1'])} (1:2)\n"
             f"T2 - {fmt_price(trade['t2'])} (1:3)\n"
             f"T3 - {fmt_price(trade['t3'])} (1:4)\n\n"
-            f"Quantity - {trade['pos']['quantity']:.6g}\n"
-            f"Leverage - {LEVERAGE}x\n"
-            f"Capital - ₹{trade['pos']['margin_required']:,.2f}"
+            f"Leverage - {trade['leverage']}x\n"
         )
+        if trade["liq"] is not None:             # None when the instrument API was unreachable
+            msg += f"Liq Price (est.) - {fmt_price(trade['liq'])}\n"
+        msg += (
+            f"Capital - ₹{trade['pos']['margin_required']:,.2f}\n"
+            f"Risk - ₹{trade['pos']['loss_at_sl']:,.2f}"
+        )
+        if not trade["auto_leverage"]:
+            msg += "\n\n⚠️ Default leverage — liquidation vs SL could not be checked"
+        elif trade["liq"] <= trade["sl"]:
+            msg += "\n\n⚠️ Liquidation may hit before SL even at 1x"
     return msg
 
 
@@ -522,10 +564,17 @@ def run_hourly_scan(records):
             log.info(f"{symbol}: no 1H close below trigger {fmt_price(record['trigger_price'])} — watching")
             continue
 
-        trade = build_trade(record, candle, rate)
+        instrument = get_instrument(record["pair"])
+        if instrument is None:
+            log.warning(f"{symbol}: instrument API unavailable — using fallback leverage {LEVERAGE}x")
+        trade = build_trade(record, candle, rate, instrument)
         if trade is None:
             log.warning(f"{symbol}: breakdown but SL {fmt_price(record['stop_loss'])} is not above "
                         f"entry — alert sent without trade levels")
+        elif trade["auto_leverage"]:
+            log.info(f"{symbol}: auto leverage {trade['leverage']}x (coin max {trade['max_leverage']:g}x) | "
+                     f"est. liquidation {fmt_price(trade['liq'])} vs SL {fmt_price(trade['sl'])} | "
+                     f"capital ₹{trade['pos']['margin_required']:,.2f}")
         msg = build_message(record, candle, trade)
 
         if send_alert(msg):
