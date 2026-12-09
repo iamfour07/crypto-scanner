@@ -31,25 +31,25 @@ jobs:
           python -m pip install --upgrade pip
           pip install pandas requests
 
-      - name: Run Scanner
-        run: python GoldScript.py
+      - name: Run BTC RSI + BB Scanner
+        run: python BTCRsiBB.py
         env:
           TELEGRAM_BOT_TOKEN_SWING: ${{ secrets.TELEGRAM_BOT_TOKEN_SWING }}
           TELEGRAM_CHAT_ID_SWING: ${{ secrets.TELEGRAM_CHAT_ID_SWING }}
 
-      - name: Commit Watchlist Updates
+      - name: Commit BTC State
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
 
           # Sirf zaroori files add karein
-          if [ -f IntradayWatchlist.json ]; then git add IntradayWatchlist.json; fi
+          if [ -f BTCSignalState.json ]; then git add BTCSignalState.json; fi
 
           if git diff --cached --quiet; then
             echo "No changes to commit"
             exit 0
           fi
-          git commit -m "Update gold watchlist [skip ci]"
+          git commit -m "Update BTC signal state [skip ci]"
 
           # Kisi bhi extra temporary file change ko discard karein
           git checkout -- . || true
