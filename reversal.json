@@ -9,7 +9,7 @@
     "confirmation_close": 0.5971,
     "ema_9": 0.6503948759748057,
     "stop_loss": 0.6839,
-    "last_checked_ts": 1797375600
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "FIGHT_USDT",
@@ -33,7 +33,7 @@
     "confirmation_close": 0.005107,
     "ema_9": 0.0065202163746483,
     "stop_loss": 0.007664,
-    "last_checked_ts": 1797375600
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "BTR_USDT",
@@ -45,7 +45,7 @@
     "confirmation_close": 0.04161,
     "ema_9": 0.04166023073439491,
     "stop_loss": 0.04495,
-    "last_checked_ts": 1797375600
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "XAN_USDT",
@@ -57,7 +57,7 @@
     "confirmation_close": 0.007128,
     "ema_9": 0.00789305337173343,
     "stop_loss": 0.00969,
-    "last_checked_ts": 1797375600
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "BILL_USDT",
@@ -69,7 +69,7 @@
     "confirmation_close": 0.00319,
     "ema_9": 0.004161041940648751,
     "stop_loss": 0.004574,
-    "last_checked_ts": 1797375600
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "MARSCOIN_USDT",
@@ -81,7 +81,7 @@
     "confirmation_close": 0.0262,
     "ema_9": 0.03334017134839452,
     "stop_loss": 0.03929,
-    "last_checked_ts": 1797375600
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "TRIA_USDT",
@@ -93,7 +93,7 @@
     "confirmation_close": 0.001728,
     "ema_9": 0.002140130105342878,
     "stop_loss": 0.002651,
-    "last_checked_ts": 1797375600
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "FHE_USDT",
@@ -105,19 +105,19 @@
     "confirmation_close": 0.01579,
     "ema_9": 0.016965522362063494,
     "stop_loss": 0.02182,
-    "last_checked_ts": 1797375600
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "ZEREBRO_USDT",
     "pair": "B-ZEREBRO_USDT",
     "breakout_date": "2026-12-05",
-    "status": "NO",
-    "trigger_price": null,
-    "ema_confirmation_date": null,
-    "confirmation_close": null,
-    "ema_9": null,
-    "stop_loss": null,
-    "last_checked_ts": null
+    "status": "YES",
+    "trigger_price": 0.020636,
+    "ema_confirmation_date": "2026-12-15",
+    "confirmation_close": 0.021667,
+    "ema_9": 0.022668951102127775,
+    "stop_loss": 0.023459,
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "MUBARAK_USDT",
@@ -141,7 +141,7 @@
     "confirmation_close": 0.000573,
     "ema_9": 0.0005739782812693489,
     "stop_loss": 0.0006142,
-    "last_checked_ts": 1797375600
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "SOMI_USDT",
@@ -165,7 +165,7 @@
     "confirmation_close": 0.02868,
     "ema_9": 0.02937057461848586,
     "stop_loss": 0.03406,
-    "last_checked_ts": 1797375600
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "CT_USDT",
@@ -177,7 +177,7 @@
     "confirmation_close": 0.14094,
     "ema_9": 0.14202709245413997,
     "stop_loss": 0.14275,
-    "last_checked_ts": 1797375600
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "INIT_USDT",
@@ -195,25 +195,25 @@
     "symbol": "EDEN_USDT",
     "pair": "B-EDEN_USDT",
     "breakout_date": "2026-12-08",
-    "status": "NO",
-    "trigger_price": null,
-    "ema_confirmation_date": null,
-    "confirmation_close": null,
-    "ema_9": null,
-    "stop_loss": null,
-    "last_checked_ts": null
+    "status": "YES",
+    "trigger_price": 0.05472,
+    "ema_confirmation_date": "2026-12-15",
+    "confirmation_close": 0.05639,
+    "ema_9": 0.09373882356575707,
+    "stop_loss": 0.18031,
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "IOTX_USDT",
     "pair": "B-IOTX_USDT",
     "breakout_date": "2026-12-09",
-    "status": "NO",
-    "trigger_price": null,
-    "ema_confirmation_date": null,
-    "confirmation_close": null,
-    "ema_9": null,
-    "stop_loss": null,
-    "last_checked_ts": null
+    "status": "YES",
+    "trigger_price": 0.002966,
+    "ema_confirmation_date": "2026-12-15",
+    "confirmation_close": 0.003026,
+    "ema_9": 0.0030668578118685317,
+    "stop_loss": 0.003294,
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "XVG_USDT",
@@ -225,7 +225,7 @@
     "confirmation_close": 0.001498,
     "ema_9": 0.0015010199128684637,
     "stop_loss": 0.001549,
-    "last_checked_ts": 1797375600
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "ALLO_USDT",
@@ -279,49 +279,49 @@
     "symbol": "SHELL_USDT",
     "pair": "B-SHELL_USDT",
     "breakout_date": "2026-12-10",
-    "status": "NO",
-    "trigger_price": null,
-    "ema_confirmation_date": null,
-    "confirmation_close": null,
-    "ema_9": null,
-    "stop_loss": null,
-    "last_checked_ts": null
+    "status": "YES",
+    "trigger_price": 0.02977,
+    "ema_confirmation_date": "2026-12-15",
+    "confirmation_close": 0.03074,
+    "ema_9": 0.031345090494408166,
+    "stop_loss": 0.03817,
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "PHAROS_USDT",
     "pair": "B-PHAROS_USDT",
     "breakout_date": "2026-12-11",
-    "status": "NO",
-    "trigger_price": null,
-    "ema_confirmation_date": null,
-    "confirmation_close": null,
-    "ema_9": null,
-    "stop_loss": null,
-    "last_checked_ts": null
+    "status": "YES",
+    "trigger_price": 0.6388,
+    "ema_confirmation_date": "2026-12-15",
+    "confirmation_close": 0.6501,
+    "ema_9": 0.6620455487074676,
+    "stop_loss": 0.6994,
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "RIVER_USDT",
     "pair": "B-RIVER_USDT",
     "breakout_date": "2026-12-11",
-    "status": "NO",
-    "trigger_price": null,
-    "ema_confirmation_date": null,
-    "confirmation_close": null,
-    "ema_9": null,
-    "stop_loss": null,
-    "last_checked_ts": null
+    "status": "YES",
+    "trigger_price": 0.7348,
+    "ema_confirmation_date": "2026-12-15",
+    "confirmation_close": 0.8263,
+    "ema_9": 0.8313562207637066,
+    "stop_loss": 0.9366,
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "BTW_USDT",
     "pair": "B-BTW_USDT",
     "breakout_date": "2026-12-11",
-    "status": "NO",
-    "trigger_price": null,
-    "ema_confirmation_date": null,
-    "confirmation_close": null,
-    "ema_9": null,
-    "stop_loss": null,
-    "last_checked_ts": null
+    "status": "YES",
+    "trigger_price": 3.2087,
+    "ema_confirmation_date": "2026-12-15",
+    "confirmation_close": 3.2219,
+    "ema_9": 3.382560908593266,
+    "stop_loss": 4.09,
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "GWEI_USDT",
@@ -351,25 +351,25 @@
     "symbol": "BANANAS31_USDT",
     "pair": "B-BANANAS31_USDT",
     "breakout_date": "2026-12-12",
-    "status": "NO",
-    "trigger_price": null,
-    "ema_confirmation_date": null,
-    "confirmation_close": null,
-    "ema_9": null,
-    "stop_loss": null,
-    "last_checked_ts": null
+    "status": "YES",
+    "trigger_price": 0.004985,
+    "ema_confirmation_date": "2026-12-15",
+    "confirmation_close": 0.005058,
+    "ema_9": 0.00510223342841557,
+    "stop_loss": 0.005555,
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "IDOL_USDT",
     "pair": "B-IDOL_USDT",
     "breakout_date": "2026-12-12",
-    "status": "NO",
-    "trigger_price": null,
-    "ema_confirmation_date": null,
-    "confirmation_close": null,
-    "ema_9": null,
-    "stop_loss": null,
-    "last_checked_ts": null
+    "status": "YES",
+    "trigger_price": 0.021919,
+    "ema_confirmation_date": "2026-12-15",
+    "confirmation_close": 0.02501,
+    "ema_9": 0.02503612235873387,
+    "stop_loss": 0.032253,
+    "last_checked_ts": 1797379200
   },
   {
     "symbol": "ICNT_USDT",
@@ -399,6 +399,42 @@
     "symbol": "BIRB_USDT",
     "pair": "B-BIRB_USDT",
     "breakout_date": "2026-12-13",
+    "status": "NO",
+    "trigger_price": null,
+    "ema_confirmation_date": null,
+    "confirmation_close": null,
+    "ema_9": null,
+    "stop_loss": null,
+    "last_checked_ts": null
+  },
+  {
+    "symbol": "FRAX_USDT",
+    "pair": "B-FRAX_USDT",
+    "breakout_date": "2026-12-15",
+    "status": "NO",
+    "trigger_price": null,
+    "ema_confirmation_date": null,
+    "confirmation_close": null,
+    "ema_9": null,
+    "stop_loss": null,
+    "last_checked_ts": null
+  },
+  {
+    "symbol": "BASED_USDT",
+    "pair": "B-BASED_USDT",
+    "breakout_date": "2026-12-15",
+    "status": "NO",
+    "trigger_price": null,
+    "ema_confirmation_date": null,
+    "confirmation_close": null,
+    "ema_9": null,
+    "stop_loss": null,
+    "last_checked_ts": null
+  },
+  {
+    "symbol": "ARK_USDT",
+    "pair": "B-ARK_USDT",
+    "breakout_date": "2026-12-15",
     "status": "NO",
     "trigger_price": null,
     "ema_confirmation_date": null,
