@@ -31,7 +31,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install pandas requests
 
-      - name: Run BTC RSI + BB Scanner
+      - name: Run BTC EMA Crossover Scanner
         run: python BTCRsiBB.py
         env:
           TELEGRAM_BOT_TOKEN_SWING: ${{ secrets.TELEGRAM_BOT_TOKEN_SWING }}

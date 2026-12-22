@@ -1,37 +1,33 @@
 """
 =====================================================================================
-Delta Exchange — BTC index RSI(14) + Bollinger Band(20, 2) Breakout Scanner (30m)
+Delta Exchange — BTC index EMA(5, 15, 45) Crossover Scanner (1h)
 =====================================================================================
 
 Instrument : Bitcoin only — Delta Exchange India BTC index (.DEXBTUSD). Nothing else is scanned.
 Data       : Delta Exchange candles API (api.india.delta.exchange /v2/history/candles).
-Timeframe  : 30 minutes (set by CANDLE_MINUTES). Only CLOSED candles are used, never the forming one.
-Indicators : Bollinger Bands (20, 2, close, EMA middle line — as on the Delta chart) and RSI (14, close),
-             from the shared Indicators/ package.
+Timeframe  : 60 minutes (set by CANDLE_MINUTES). Only CLOSED candles are used, never the forming one.
+Indicators : EMA 5 / 15 / 45 (close). RSI (14, close) is shown in the alert only — it does not filter.
 
-BUY  (all must be true for the latest closed 30m candle)
-      1. close  >  its upper Bollinger Band
-      2. the previous TWO candles each closed  <  their OWN upper band
-         (=> this is the first breakout candle)
-      3. RSI  >  50
-      Entry = breakout candle HIGH     Stop Loss = breakout candle LOW
+BUY  (on the latest closed 1h candle)
+      1. EMA15 was at or below EMA45 on the previous candle and is above it now (fresh cross up)
+      2. EMA5 is above EMA15
+      Entry = signal candle HIGH       Stop Loss = signal candle LOW
 
 SELL (mirror image)
-      1. close  <  its lower Bollinger Band
-      2. the previous TWO candles each closed  >  their OWN lower band
-      3. RSI  <  50
-      Entry = breakdown candle LOW     Stop Loss = breakdown candle HIGH
+      1. EMA15 was at or above EMA45 on the previous candle and is below it now (fresh cross down)
+      2. EMA5 is below EMA15
+      Entry = signal candle LOW        Stop Loss = signal candle HIGH
 
 STATELESS  : no file is read or written. Every run looks at ONLY the latest closed candle
              and alerts only if that candle closed within the last SIGNAL_MAX_AGE_MIN
-             minutes. Run it once per candle (every 30 min, just after the close) and each
+             minutes. Run it once per candle (every 60 min, just after the close) and each
              candle is alerted exactly once. Do not trigger it more often than that, or the
              same candle can alert twice inside the window. A run delayed past the window
              skips that candle (a late alert is not sent).
 
 Usage
 -----
-    python BTCRsiBB.py              # normal run — schedule it every 30 min, just after a 30m close
+    python BTCRsiBB.py              # normal run — schedule it every 60 min, just after a 1h close
     python BTCRsiBB.py --dry-run    # log the alert instead of sending it
 =====================================================================================
 """
@@ -48,7 +44,6 @@ import pandas as pd
 import requests
 
 from Indicators.RSI_indicator import calculate_rsi
-from Indicators.bollinger_band_indicator import calculate_bollinger
 
 try:
     from Telegram_Swing import Send_Swing_Telegram_Message
@@ -71,20 +66,19 @@ SYMBOL = ".DEXBTUSD"
 CANDLES_URL = f"{DELTA_BASE_URL}/v2/history/candles"
 
 # ---- Timeframe: ONE setting, everything else is derived from it ----
-CANDLE_MINUTES = 30              # candle size in minutes (for 1H: set 60 here AND RESOLUTION = "1h" below)
-RESOLUTION = f"{CANDLE_MINUTES}m"                      # -> "30m". Delta rejects a bare "30"; it allows only
-                                                       # 5s 1m 3m 5m 15m 30m 1h 2h 4h 6h 1d 1w (for 1H set "1h" here)
+CANDLE_MINUTES = 60              # candle size in minutes (if changed, change RESOLUTION below too)
+RESOLUTION = "1h"                                      # Delta rejects "60m"; it allows only
+                                                       # 5s 1m 3m 5m 15m 30m 1h 2h 4h 6h 1d 1w
 CANDLE_SECONDS = CANDLE_MINUTES * 60
 TF = f"{CANDLE_MINUTES}m"                              # short label for logs
 TIMEFRAME_LABEL = f"{CANDLE_MINUTES} Minutes"          # shown in the Telegram alert
-LOOKBACK_DAYS = 30               # ~1,440 candles at 30m — plenty for RSI to settle, one request
+LOOKBACK_DAYS = 30               # ~720 candles at 1h — plenty for RSI to settle, one request
 
 # ---- Indicators (defaults) ----
-BB_LENGTH = 20
-BB_MULT = 2.0
-BB_MA_TYPE = "ema"               # middle line: "ema" matches the Delta chart; "sma" is the usual TradingView default
+EMA_FAST = 5
+EMA_MID = 15
+EMA_SLOW = 45
 RSI_LENGTH = 14
-RSI_LEVEL = 50                   # BUY needs RSI > 50, SELL needs RSI < 50
 
 # ---- Duplicate control (no state file) ----
 # Alert only if the signal candle closed at most this many minutes ago. Keep it BELOW the candle
@@ -113,7 +107,7 @@ class ISTFormatter(logging.Formatter):
 
 _handler = logging.StreamHandler()
 _handler.setFormatter(ISTFormatter("%(asctime)s | %(levelname)s | %(message)s"))
-log = logging.getLogger("BTC_RSI_BB")
+log = logging.getLogger("BTC_EMA")
 log.addHandler(_handler)
 log.setLevel(os.environ.get("LOG_LEVEL", "INFO").upper())
 log.propagate = False
@@ -150,7 +144,7 @@ def now_ts():
 # =====================================================================================
 
 def fetch_closed_candles():
-    """CLOSED 30m BTC candles, oldest first, with BB_upper / BB_lower and RSI. None on any problem."""
+    """CLOSED 1h BTC candles, oldest first, with EMA_fast / EMA_mid / EMA_slow and RSI. None on any problem."""
     now = now_ts()
     params = {"symbol": SYMBOL, "resolution": RESOLUTION,
               "start": now - LOOKBACK_DAYS * 86400, "end": now}
@@ -174,7 +168,8 @@ def fetch_closed_candles():
 
     if len(df) < MIN_CANDLES:
         return None
-    df = calculate_bollinger(df, length=BB_LENGTH, mult=BB_MULT, ma_type=BB_MA_TYPE)
+    for col, span in (("EMA_fast", EMA_FAST), ("EMA_mid", EMA_MID), ("EMA_slow", EMA_SLOW)):
+        df[col] = df["close"].ewm(span=span, min_periods=span, adjust=False).mean()
     df = calculate_rsi(df, length=RSI_LENGTH)
     return df
 
@@ -186,24 +181,21 @@ def fetch_closed_candles():
 def detect_signal(df, i):
     """
     "BUY", "SELL" or None for the CLOSED candle at row `i` of `df`.
-    Each of the previous two candles is compared with ITS OWN band value.
+    A signal needs EMA_mid to cross EMA_slow on this very candle, with EMA_fast on the same side.
     """
-    if i < 2:
+    if i < 1:
         return None
-    c, p1, p2 = df.iloc[i], df.iloc[i - 1], df.iloc[i - 2]
+    c, p = df.iloc[i], df.iloc[i - 1]
 
-    # the two previous candles must be the two candles right before — no gaps in the data
-    if c["open_ts"] - p2["open_ts"] != 2 * CANDLE_SECONDS or c["open_ts"] - p1["open_ts"] != CANDLE_SECONDS:
+    # the previous candle must be the one right before — no gaps in the data
+    if c["open_ts"] - p["open_ts"] != CANDLE_SECONDS:
         return None
-    if pd.isna([c["RSI"], c["BB_upper"], c["BB_lower"], p1["BB_upper"], p1["BB_lower"],
-                p2["BB_upper"], p2["BB_lower"]]).any():
+    if pd.isna([c["EMA_fast"], c["EMA_mid"], c["EMA_slow"], p["EMA_mid"], p["EMA_slow"]]).any():
         return None
 
-    if (c["close"] > c["BB_upper"] and p1["close"] < p1["BB_upper"]
-            and p2["close"] < p2["BB_upper"] and c["RSI"] > RSI_LEVEL):
+    if p["EMA_mid"] <= p["EMA_slow"] and c["EMA_mid"] > c["EMA_slow"] and c["EMA_fast"] > c["EMA_mid"]:
         return "BUY"
-    if (c["close"] < c["BB_lower"] and p1["close"] > p1["BB_lower"]
-            and p2["close"] > p2["BB_lower"] and c["RSI"] < RSI_LEVEL):
+    if p["EMA_mid"] >= p["EMA_slow"] and c["EMA_mid"] < c["EMA_slow"] and c["EMA_fast"] < c["EMA_mid"]:
         return "SELL"
     return None
 
@@ -215,19 +207,21 @@ def detect_signal(df, i):
 def build_message(side, candle):
     closed_at = ist(int(candle["close_ts"])).strftime("%Y-%m-%d %H:%M IST")
     if side == "BUY":
-        title, signal = "BTC BUY SETUP", "Upper Bollinger Band Breakout"
+        title, signal = "BTC BUY SETUP", f"EMA {EMA_MID} crossed above EMA {EMA_SLOW}"
         entry, sl = float(candle["high"]), float(candle["low"])
-        entry_note, sl_note = "Breakout Candle High", "Breakout Candle Low"
+        entry_note, sl_note = "Signal Candle High", "Signal Candle Low"
     else:
-        title, signal = "BTC SELL SETUP", "Lower Bollinger Band Breakdown"
+        title, signal = "BTC SELL SETUP", f"EMA {EMA_MID} crossed below EMA {EMA_SLOW}"
         entry, sl = float(candle["low"]), float(candle["high"])
-        entry_note, sl_note = "Breakdown Candle Low", "Breakdown Candle High"
+        entry_note, sl_note = "Signal Candle Low", "Signal Candle High"
 
     return (
         f"{title}\n\n"
         f"Timeframe: {TIMEFRAME_LABEL}\n"
         f"Signal: {signal}\n"
         f"RSI: {float(candle['RSI']):.2f}\n"
+        f"EMA {EMA_FAST} / {EMA_MID} / {EMA_SLOW}: {float(candle['EMA_fast']):,.2f} / "
+        f"{float(candle['EMA_mid']):,.2f} / {float(candle['EMA_slow']):,.2f}\n"
         f"Entry: {entry:,.2f} ({entry_note})\n"
         f"Stop Loss: {sl:,.2f} ({sl_note})\n"
         f"Candle Close: {float(candle['close']):,.2f}\n"
@@ -253,11 +247,11 @@ def send_alert(message):
 
 def main():
     global DRY_RUN
-    parser = argparse.ArgumentParser(description="BTC_USDT RSI(14) + Bollinger Band(20,2) 30m scanner")
+    parser = argparse.ArgumentParser(description="BTC EMA(5,15,45) crossover 1h scanner")
     parser.add_argument("--dry-run", action="store_true", help="log alerts instead of sending them")
     DRY_RUN = DRY_RUN or parser.parse_args().dry_run
 
-    log.info(f"=== BTC RSI+BB scan started{' [DRY RUN]' if DRY_RUN else ''} ===")
+    log.info(f"=== BTC EMA scan started{' [DRY RUN]' if DRY_RUN else ''} ===")
 
     df = fetch_closed_candles()
     if df is None or df.empty:
@@ -270,7 +264,7 @@ def main():
     age_min = (now_ts() - int(candle["close_ts"])) / 60
     side = detect_signal(df, i)
     log.info(f"{TF} candle {when} IST (closed {age_min:.0f} min ago) | close {float(candle['close']):,.2f} | "
-             f"BB {float(candle['BB_lower']):,.2f} – {float(candle['BB_upper']):,.2f} | "
+             f"EMA {float(candle['EMA_fast']):,.2f} / {float(candle['EMA_mid']):,.2f} / {float(candle['EMA_slow']):,.2f} | "
              f"RSI {float(candle['RSI']):.2f} | {side or 'no signal'}")
     if not side:
         return
