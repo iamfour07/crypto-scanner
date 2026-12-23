@@ -9,7 +9,7 @@
     "confirmation_close": 0.005107,
     "ema_9": 0.0065202163746483,
     "stop_loss": 0.007664,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "BTR_USDT",
@@ -21,7 +21,7 @@
     "confirmation_close": 0.04161,
     "ema_9": 0.04166023073439491,
     "stop_loss": 0.04495,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "XAN_USDT",
@@ -33,7 +33,7 @@
     "confirmation_close": 0.007128,
     "ema_9": 0.00789305337173343,
     "stop_loss": 0.00969,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "BILL_USDT",
@@ -45,7 +45,7 @@
     "confirmation_close": 0.00319,
     "ema_9": 0.004161041940648751,
     "stop_loss": 0.004574,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "MARSCOIN_USDT",
@@ -57,7 +57,7 @@
     "confirmation_close": 0.0262,
     "ema_9": 0.03334017134839452,
     "stop_loss": 0.03929,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "TRIA_USDT",
@@ -69,7 +69,7 @@
     "confirmation_close": 0.001728,
     "ema_9": 0.002140130105342878,
     "stop_loss": 0.002651,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "FHE_USDT",
@@ -81,7 +81,7 @@
     "confirmation_close": 0.01579,
     "ema_9": 0.016965522362063494,
     "stop_loss": 0.02182,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "ZEREBRO_USDT",
@@ -93,7 +93,7 @@
     "confirmation_close": 0.021667,
     "ema_9": 0.022668951102127775,
     "stop_loss": 0.023459,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "TAG_USDT",
@@ -105,7 +105,7 @@
     "confirmation_close": 0.000573,
     "ema_9": 0.0005739782812693489,
     "stop_loss": 0.0006142,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "AGT_USDT",
@@ -117,7 +117,7 @@
     "confirmation_close": 0.02868,
     "ema_9": 0.02937057461848586,
     "stop_loss": 0.03406,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "CT_USDT",
@@ -129,7 +129,7 @@
     "confirmation_close": 0.14094,
     "ema_9": 0.14202709245413997,
     "stop_loss": 0.14275,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "ALLO_USDT",
@@ -153,7 +153,7 @@
     "confirmation_close": 0.0923,
     "ema_9": 0.11164439863233441,
     "stop_loss": 0.135,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "RIVER_USDT",
@@ -165,7 +165,7 @@
     "confirmation_close": 0.8263,
     "ema_9": 0.8313562207637066,
     "stop_loss": 0.9366,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "GWEI_USDT",
@@ -177,7 +177,7 @@
     "confirmation_close": 0.00978,
     "ema_9": 0.010135522737530815,
     "stop_loss": 0.01067,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "IDOL_USDT",
@@ -189,19 +189,19 @@
     "confirmation_close": 0.02501,
     "ema_9": 0.02503612235873387,
     "stop_loss": 0.032253,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "ICNT_USDT",
     "pair": "B-ICNT_USDT",
     "breakout_date": "2026-12-13",
-    "status": "NO",
-    "trigger_price": null,
-    "ema_confirmation_date": null,
-    "confirmation_close": null,
-    "ema_9": null,
-    "stop_loss": null,
-    "last_checked_ts": null
+    "status": "YES",
+    "trigger_price": 0.4135,
+    "ema_confirmation_date": "2026-12-22",
+    "confirmation_close": 0.4179,
+    "ema_9": 0.4414325366168933,
+    "stop_loss": 0.485,
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "JOE_USDT",
@@ -213,7 +213,7 @@
     "confirmation_close": 0.02097,
     "ema_9": 0.021796378259316757,
     "stop_loss": 0.0224,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "BIRB_USDT",
@@ -261,7 +261,7 @@
     "confirmation_close": 0.02529,
     "ema_9": 0.05269400647523713,
     "stop_loss": 0.07957,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "CLO_USDT",
@@ -273,7 +273,7 @@
     "confirmation_close": 0.03709,
     "ema_9": 0.04289193621229968,
     "stop_loss": 0.05202,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "ENA_USDT",
@@ -297,7 +297,7 @@
     "confirmation_close": 0.1308,
     "ema_9": 0.13119914287757817,
     "stop_loss": 0.1597,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "B2_USDT",
@@ -381,7 +381,7 @@
     "confirmation_close": 0.03606,
     "ema_9": 0.03879823433564565,
     "stop_loss": 0.04366,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "KERNEL_USDT",
@@ -537,7 +537,7 @@
     "confirmation_close": 0.01396,
     "ema_9": 0.013976163188627346,
     "stop_loss": 0.01538,
-    "last_checked_ts": 1797980400
+    "last_checked_ts": 1797984000
   },
   {
     "symbol": "LIGHT_USDT",
@@ -567,6 +567,90 @@
     "symbol": "HOME_USDT",
     "pair": "B-HOME_USDT",
     "breakout_date": "2026-12-21",
+    "status": "NO",
+    "trigger_price": null,
+    "ema_confirmation_date": null,
+    "confirmation_close": null,
+    "ema_9": null,
+    "stop_loss": null,
+    "last_checked_ts": null
+  },
+  {
+    "symbol": "BMT_USDT",
+    "pair": "B-BMT_USDT",
+    "breakout_date": "2026-12-22",
+    "status": "NO",
+    "trigger_price": null,
+    "ema_confirmation_date": null,
+    "confirmation_close": null,
+    "ema_9": null,
+    "stop_loss": null,
+    "last_checked_ts": null
+  },
+  {
+    "symbol": "GRIFFAIN_USDT",
+    "pair": "B-GRIFFAIN_USDT",
+    "breakout_date": "2026-12-22",
+    "status": "NO",
+    "trigger_price": null,
+    "ema_confirmation_date": null,
+    "confirmation_close": null,
+    "ema_9": null,
+    "stop_loss": null,
+    "last_checked_ts": null
+  },
+  {
+    "symbol": "BANK_USDT",
+    "pair": "B-BANK_USDT",
+    "breakout_date": "2026-12-22",
+    "status": "NO",
+    "trigger_price": null,
+    "ema_confirmation_date": null,
+    "confirmation_close": null,
+    "ema_9": null,
+    "stop_loss": null,
+    "last_checked_ts": null
+  },
+  {
+    "symbol": "CATI_USDT",
+    "pair": "B-CATI_USDT",
+    "breakout_date": "2026-12-22",
+    "status": "NO",
+    "trigger_price": null,
+    "ema_confirmation_date": null,
+    "confirmation_close": null,
+    "ema_9": null,
+    "stop_loss": null,
+    "last_checked_ts": null
+  },
+  {
+    "symbol": "GPS_USDT",
+    "pair": "B-GPS_USDT",
+    "breakout_date": "2026-12-22",
+    "status": "NO",
+    "trigger_price": null,
+    "ema_confirmation_date": null,
+    "confirmation_close": null,
+    "ema_9": null,
+    "stop_loss": null,
+    "last_checked_ts": null
+  },
+  {
+    "symbol": "SKYAI_USDT",
+    "pair": "B-SKYAI_USDT",
+    "breakout_date": "2026-12-22",
+    "status": "NO",
+    "trigger_price": null,
+    "ema_confirmation_date": null,
+    "confirmation_close": null,
+    "ema_9": null,
+    "stop_loss": null,
+    "last_checked_ts": null
+  },
+  {
+    "symbol": "COW_USDT",
+    "pair": "B-COW_USDT",
+    "breakout_date": "2026-12-22",
     "status": "NO",
     "trigger_price": null,
     "ema_confirmation_date": null,
